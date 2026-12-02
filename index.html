@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>「踏實不跌跤」居家防跌照護包｜長輩與家屬專用大字體衛教 App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        warm: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                            900: '#7c2d12',
+                        },
+                        safe: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            900: '#14532d',
+                        },
+                        calm: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --base-scale: 1;
+        }
+        html {
+            font-size: calc(16px * var(--base-scale));
+            scroll-behavior: smooth;
+        }
+        html.extra-large {
+            --base-scale: 1.18;
+        }
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #fdfbf7;
+            color: #1e293b;
+            padding-bottom: 6.5rem;
+        }
+        @keyframes pulseSpot {
+            0%, 100% { transform: scale(1); opacity: 0.95; }
+            50% { transform: scale(1.22); opacity: 0.45; }
+        }
+        .hazard-pulse {
+            animation: pulseSpot 1.8s infinite ease-in-out;
+            transform-origin: center;
+        }
+        @keyframes stampBounce {
+            0% { transform: scale(1.5) rotate(-12deg); opacity: 0; }
+            70% { transform: scale(0.92) rotate(3deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .stamp-anim {
+            animation: stampBounce 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 真實照片互動地圖與呼吸燈紅點樣式 */
+        .map-photo-container {
+            position: relative;
+            width: 100%;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border: 2px solid #cbd5e1;
+            background-color: #f8fafc;
+        }
+        .map-photo-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+        }
+        .hotspot-btn {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background-color: #ff3b30;
+            color: #ffffff;
+            border: 3px solid #ffffff;
+            border-radius: 9999px;
+            width: 44px;
+            height: 44px;
+            font-weight: 900;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(255, 59, 48, 0.7);
+            animation: hotspotPulse 1.5s infinite;
+            transition: transform 0.2s, background-color 0.2s;
+            z-index: 10;
+        }
+        .hotspot-btn:hover,
+        .hotspot-btn.is-active {
+            transform: translate(-50%, -50%) scale(1.18);
+            background-color: #b91c1c;
+            border-color: #fde047;
+        }
+        @keyframes hotspotPulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.75); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 59, 48, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
+        }
+        .room-map {
+            display: none;
+        }
+        .room-map.active {
+            display: block;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding-bottom: 0 !important; }
+            .print-area { display: block !important; box-shadow: none !important; border: 2px solid #000 !important; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-warm-100">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 -translate-y-6 pointer-events-none no-print w-[92%] max-w-md">
+        <div class="bg-slate-900 text-white px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border-2 border-warm-500">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-safe-500 text-2xl shrink-0"></i>
+            <span id="toast-msg" class="text-base font-bold leading-snug">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- Top High-Contrast Elder-Friendly Header -->
+    <header class="bg-white border-b-4 border-warm-600 sticky top-0 z-40 shadow-sm no-print">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-warm-600 text-white flex items-center justify-center text-2xl shadow-md shrink-0">
+                    <i class="fa-solid fa-shoe-prints"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-none">
+                        踏實不跌跤
+                    </h1>
+                    <p class="text-xs sm:text-sm font-bold text-warm-700 mt-1">
+                        長輩與家屬・居家防跌照護包
+                    </p>
+                </div>
+            </div>
+
+            <!-- Accessibility Controls: Extra Large Font & Stop Speech -->
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleVoiceLang()" id="btn-lang-toggle" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-500 font-black px-3 py-2.5 rounded-2xl shadow-sm text-sm sm:text-base flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-solid fa-language text-amber-700"></i>
+                    <span id="lang-toggle-label">語音：國語</span>
+                </button>
+                <button type="button" onclick="stopSpeech()" id="btn-stop-speech" class="hidden bg-rose-600 hover:bg-rose-700 text-white font-black px-3.5 py-2.5 rounded-2xl shadow text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-volume-xmark"></i>
+                    <span>停止語音</span>
+                </button>
+                <button type="button" onclick="toggleFontSize()" id="btn-font-toggle" class="bg-slate-900 hover:bg-slate-800 text-white font-black px-3.5 py-2.5 rounded-2xl shadow text-sm sm:text-base flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-solid fa-magnifying-glass-plus text-amber-300"></i>
+                    <span id="font-toggle-label">特大字體</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Live Speech Karaoke Subtitle Banner -->
+    <div id="speech-subtitle-bar" class="hidden fixed bottom-24 inset-x-0 z-50 px-3 pointer-events-none no-print">
+        <div class="max-w-3xl mx-auto bg-slate-950/95 text-white border-4 border-amber-400 rounded-3xl p-4 sm:p-5 shadow-2xl pointer-events-auto space-y-2.5">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-700 pb-2">
+                <span id="speech-lang-badge" class="bg-amber-400 text-slate-950 font-black px-3 py-0.5 rounded-full text-xs sm:text-sm">
+                    🔊 國語朗讀中（同步標示字體）
+                </span>
+                <button type="button" onclick="stopSpeech()" class="bg-rose-600 hover:bg-rose-500 text-white font-black px-3 py-1 rounded-xl text-xs sm:text-sm">
+                    ✕ 關閉字幕
+                </button>
+            </div>
+            <p id="speech-karaoke-text" class="text-xl sm:text-2xl font-black leading-relaxed tracking-wide text-slate-200"></p>
+            <p id="speech-tailo-text" class="hidden text-sm sm:text-base font-bold text-amber-300/95 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 leading-relaxed"></p>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="max-w-4xl mx-auto px-4 py-5 space-y-6">
+
+        <!-- =============================================================== -->
+        <!-- PAGE 1: 全家一起找找看 (Interactive Home Hazard Map)             -->
+        <!-- =============================================================== -->
+        <section id="page-map" class="space-y-5 fade-in">
+            <!-- Intro Banner -->
+            <div class="bg-warm-50 border-2 border-warm-500 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-1">
+                    <span class="inline-block bg-warm-600 text-white text-xs font-black px-3 py-1 rounded-full">第一站：全家一起找找看</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">點一點家裡的「⚠️ 危險紅點」</h2>
+                    <p class="text-sm sm:text-base font-bold text-slate-700">看看哪裡容易絆倒或滑倒，馬上學怎麼改最安全！</p>
+                </div>
+                <button type="button" onclick="speakText('歡迎使用踏實不跌跤照護包。請長輩和家人一起點擊地圖上閃爍的紅色危險圓點，看看家裡哪些地方最容易跌倒，以及怎麼改善最安全。')" class="bg-white border-2 border-warm-600 text-warm-700 hover:bg-warm-100 font-black px-4 py-3 rounded-2xl shadow-sm flex items-center gap-2 text-base active:scale-95">
+                    <i class="fa-solid fa-volume-high text-xl"></i>
+                    <span>唸給我聽</span>
+                </button>
+            </div>
+
+            <!-- Route Switcher Big Buttons -->
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="switchRoute('route1')" id="btn-r1" class="p-4 rounded-3xl border-4 border-warm-600 bg-warm-600 text-white font-black text-base sm:text-lg shadow-md transition text-center">
+                    🛏️ 路線一<br><span class="text-sm sm:text-base font-bold">床邊 ➔ 廁所浴室</span>
+                </button>
+                <button type="button" onclick="switchRoute('route2')" id="btn-r2" class="p-4 rounded-3xl border-4 border-slate-300 bg-white text-slate-800 hover:border-safe-600 font-black text-base sm:text-lg shadow-sm transition text-center">
+                    🛋️ 路線二<br><span class="text-sm sm:text-base font-bold">客廳 ➔ 廚房</span>
+                </button>
+            </div>
+
+            <!-- Interactive SVG Floorplan Card -->
+            <div class="bg-white rounded-3xl p-4 sm:p-6 border-2 border-slate-300 shadow-md space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="route-subtitle" class="text-base sm:text-lg font-black text-warm-700">
+                        🌙 半夜起床上廁所最容易跌倒！（共 5 個檢核點）
+                    </span>
+                    <span id="checked-progress" class="bg-safe-100 text-safe-900 border border-safe-500 font-black px-3 py-1 rounded-full text-sm">
+                        已查看 1 / 9 項
+                    </span>
+                </div>
+
+                <!-- ROUTE 1 SVG: Bedroom -> Hallway -> Bathroom -->
+                <div id="map-route1" class="w-full">
+                    <svg viewBox="0 0 600 350" class="w-full rounded-2xl border-2 border-slate-300 bg-slate-50 select-none">
+                        <!-- Bedroom -->
+                        <rect x="12" y="12" width="245" height="326" rx="16" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                        <text x="134" y="42" text-anchor="middle" font-size="18" font-weight="900" fill="#78350f">🛏️ 臥室（起床起點）</text>
+                        <!-- Bed -->
+                        <rect x="28" y="65" width="125" height="175" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
+                        <rect x="44" y="78" width="93" height="34" rx="8" fill="#fde68a"/>
+                        <text x="90" y="160" text-anchor="middle" font-size="16" font-weight="900" fill="#78350f">床鋪高度</text>
+                        <!-- Rug & Cord -->
+                        <rect x="155" y="255" width="85" height="55" rx="8" fill="#fed7aa" stroke="#ea580c" stroke-dasharray="5 4" stroke-width="2"/>
+                        <text x="197" y="287" text-anchor="middle" font-size="13" font-weight="900" fill="#9a3412">地毯/電線</text>
+
+                        <!-- Hallway -->
+                        <rect x="257" y="105" width="96" height="145" fill="#e2e8f0" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+                        <text x="305" y="132" text-anchor="middle" font-size="15" font-weight="900" fill="#334155">夜間走道</text>
+
+                        <!-- Bathroom -->
+                        <rect x="353" y="12" width="235" height="326" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+                        <text x="470" y="42" text-anchor="middle" font-size="18" font-weight="900" fill="#0c4a6e">🚿 廁所浴室</text>
+                        <!-- Toilet -->
+                        <rect x="485" y="65" width="82" height="72" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>
+                        <text x="526" y="106" text-anchor="middle" font-size="15" font-weight="900" fill="#0369a1">馬桶區</text>
+                        <!-- Shower -->
+                        <rect x="445" y="205" width="122" height="112" rx="12" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+                        <text x="506" y="266" text-anchor="middle" font-size="15" font-weight="900" fill="#0c4a6e">淋浴濕滑區</text>
+
+                        <!-- Walking Path -->
+                <!-- ROUTE 1 REAL PHOTO MAP: Bedroom (S__2392069.jpg) & Bathroom (S__2392070.jpg) -->
+                <div id="map-route1" class="w-full space-y-3">
+                    <!-- 臥室 / 浴室 照片切換按鈕 -->
+                    <div class="grid grid-cols-2 gap-2.5 bg-slate-100 p-2 rounded-2xl border border-slate-300">
+                        <button type="button" onclick="switchRoom('bedroom')" id="btn-room-bedroom" class="py-3 px-3 rounded-xl bg-amber-600 text-white font-black text-base sm:text-lg shadow transition flex items-center justify-center gap-2">
+                            <span>🛏️ 臥室與走道 (點 1~3)</span>
+                        </button>
+                        <button type="button" onclick="switchRoom('bathroom')" id="btn-room-bathroom" class="py-3 px-3 rounded-xl bg-white text-slate-800 hover:bg-calm-50 font-black text-base sm:text-lg border border-slate-300 transition flex items-center justify-center gap-2">
+                            <span>🚿 廁所與浴室 (點 4~5)</span>
+                        </button>
+                    </div>
+
+                    <div class="map-photo-container select-none">
+                        <!-- 路線一：臥室（對應照片 S__2392069.jpg） -->
+                        <div id="room-bedroom" class="room-map active relative">
+                            <img src="S__2392069.jpg" alt="臥室真實防跌地圖" onerror="this.onerror=null; this.src='https://placehold.co/800x520/fef3c7/78350f?text=%E8%AB%8B%E5%B0%87+S__2392069.jpg+%E6%94%BE%E5%9C%A8%E5%90%8C%E4%B8%80%E8%B3%87%E6%96%99%E5%A4%BE%EF%BC%88%E8%87%A5%E5%AE%A4%E7%9C%9F%E5%AF%A6%E7%85%A7%E7%89%87%EF%BC%89';">
+                            <!-- 1. 床鋪高度 -->
+                            <button type="button" id="hs-r1_1" class="hotspot-btn is-active" style="top: 52%; left: 31%;" onclick="openChecklist(1)" aria-label="檢核點 1：床鋪高度">1</button>
+                            <!-- 2. 地毯/電線 -->
+                            <button type="button" id="hs-r1_2" class="hotspot-btn" style="top: 68%; left: 49%;" onclick="openChecklist(2)" aria-label="檢核點 2：地毯與電線">2</button>
+                            <!-- 3. 夜間走道 -->
+                            <button type="button" id="hs-r1_3" class="hotspot-btn" style="top: 47%; left: 78%;" onclick="openChecklist(3)" aria-label="檢核點 3：夜間走道">3</button>
+                        </div>
+
+                        <!-- 路線一：廁所浴室（對應照片 S__2392070.jpg） -->
+                        <div id="room-bathroom" class="room-map relative">
+                            <img src="S__2392070.jpg" alt="浴室真實防跌地圖" onerror="this.onerror=null; this.src='https://placehold.co/800x520/e0f2fe/0c4a6e?text=%E8%AB%8B%E5%B0%87+S__2392070.jpg+%E6%94%BE%E5%9C%A8%E5%90%8C%E4%B8%80%E8%B3%87%E6%96%99%E5%A4%BE%EF%BC%88%E6%B5%B4%E5%AE%A4%E7%9C%9F%E5%AF%A6%E7%85%A7%E7%89%87%EF%BC%89';">
+                            <!-- 4. 馬桶區 -->
+                            <button type="button" id="hs-r1_4" class="hotspot-btn" style="top: 52%; left: 63%;" onclick="openChecklist(4)" aria-label="檢核點 4：馬桶區">4</button>
+                            <!-- 5. 淋浴濕滑區 -->
+                            <button type="button" id="hs-r1_5" class="hotspot-btn" style="top: 78%; left: 82%;" onclick="openChecklist(5)" aria-label="檢核點 5：淋浴濕滑區">5</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROUTE 2 SVG: Living Room -> Kitchen -->
+                <div id="map-route2" class="hidden w-full">
+                    <svg viewBox="0 0 600 350" class="w-full rounded-2xl border-2 border-slate-300 bg-slate-50 select-none">
+                        <!-- Living Room -->
+                        <rect x="12" y="12" width="280" height="326" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+                        <text x="152" y="42" text-anchor="middle" font-size="18" font-weight="900" fill="#14532d">🛋️ 客廳起居區</text>
+                        <!-- Sofa -->
+                        <rect x="28" y="75" width="105" height="165" rx="12" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
+                        <text x="80" y="162" text-anchor="middle" font-size="15" font-weight="900" fill="#14532d">低矮軟沙發</text>
+                        <!-- Clutter Table -->
+                        <rect x="175" y="120" width="85" height="110" rx="10" fill="#bbf7d0" stroke="#15803d" stroke-width="2"/>
+                        <text x="217" y="180" text-anchor="middle" font-size="14" font-weight="900" fill="#14532d">雜物走道</text>
+
+                        <!-- Kitchen -->
+                        <rect x="308" y="12" width="280" height="326" rx="16" fill="#ffedd5" stroke="#ea580c" stroke-width="3"/>
+                        <text x="448" y="42" text-anchor="middle" font-size="18" font-weight="900" fill="#7c2d12">🍳 廚房烹飪區</text>
+                        <!-- High Cabinet -->
+                        <rect x="345" y="68" width="215" height="65" rx="10" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5"/>
+                        <text x="452" y="106" text-anchor="middle" font-size="15" font-weight="900" fill="#7c2d12">高處吊櫃（勿爬椅）</text>
+                        <!-- Sink -->
+                        <rect x="345" y="220" width="215" height="90" rx="10" fill="#ffffff" stroke="#c2410c" stroke-width="2.5"/>
+                        <text x="452" y="270" text-anchor="middle" font-size="15" font-weight="900" fill="#7c2d12">水槽與流理台</text>
+
+                        <!-- Path -->
+                        <path d="M138,165 L270,265 L340,265" fill="none" stroke="#16a34a" stroke-width="5" stroke-dasharray="10 7"/>
+
+                        <!-- Hotspot 1 -->
+                        <g class="cursor-pointer" onclick="openHazard('r2_1')">
+                            <circle cx="130" cy="155" r="24" fill="#ef4444" class="hazard-pulse"/>
+                            <circle cx="130" cy="155" r="18" fill="#dc2626" stroke="#ffffff" stroke-width="3"/>
+                            <text x="130" y="161" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">1</text>
+                        </g>
+                        <!-- Hotspot 2 -->
+                        <g class="cursor-pointer" onclick="openHazard('r2_2')">
+                            <circle cx="225" cy="235" r="24" fill="#ef4444" class="hazard-pulse"/>
+                            <circle cx="225" cy="235" r="18" fill="#dc2626" stroke="#ffffff" stroke-width="3"/>
+                            <text x="225" y="241" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">2</text>
+                        </g>
+                        <!-- Hotspot 3 -->
+                        <g class="cursor-pointer" onclick="openHazard('r2_3')">
+                            <circle cx="452" cy="140" r="24" fill="#ef4444" class="hazard-pulse"/>
+                            <circle cx="452" cy="140" r="18" fill="#dc2626" stroke="#ffffff" stroke-width="3"/>
+                            <text x="452" y="146" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">3</text>
+                        </g>
+                        <!-- Hotspot 4 -->
+                        <g class="cursor-pointer" onclick="openHazard('r2_4')">
+                            <circle cx="365" cy="205" r="24" fill="#ef4444" class="hazard-pulse"/>
+                            <circle cx="365" cy="205" r="18" fill="#dc2626" stroke="#ffffff" stroke-width="3"/>
+                            <text x="365" y="211" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">4</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Quick Number Pills for Easy Tap -->
+                <div id="quick-pills" class="flex flex-wrap gap-2 pt-1">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Large-Print Hazard Explanation Card -->
+            <div id="hazard-detail-card" class="bg-slate-900 text-white rounded-3xl p-5 sm:p-7 shadow-xl border-4 border-warm-500 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
+                    <span id="hd-badge" class="bg-warm-600 text-white font-black px-3.5 py-1 rounded-full text-sm">
+                        🛏️ 路線一・檢核點 #1
+                    </span>
+                    <button type="button" onclick="speakCurrentHazard()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2 rounded-2xl text-sm sm:text-base flex items-center gap-2 shadow active:scale-95">
+                        <i class="fa-solid fa-volume-high"></i>
+                        <span>語音朗讀這張卡片</span>
+                    </button>
+                </div>
+
+                <h3 id="hd-title" class="text-2xl sm:text-3xl font-black text-amber-300 leading-snug">
+                    1. 床鋪高度不適 & 起床太快
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-rose-950/80 border-2 border-rose-500 rounded-2xl p-4 space-y-1.5">
+                        <div class="text-rose-300 font-black text-base sm:text-lg">⚠️ 為什麼會跌倒：</div>
+                        <p id="hd-why" class="text-white font-bold text-base sm:text-lg leading-relaxed">
+                            吃降血壓藥或利尿劑半夜常起床上廁所，若床太高、太矮或急著下床，容易頭暈跌倒。
+                        </p>
+                    </div>
+
+                    <div class="bg-safe-900/80 border-2 border-safe-500 rounded-2xl p-4 space-y-1.5">
+                        <div class="text-safe-300 font-black text-base sm:text-lg">✅ 怎麼改最安全：</div>
+                        <p id="hd-fix" class="text-white font-bold text-base sm:text-lg leading-relaxed">
+                            坐床緣時「雙腳要能平穩踩地（膝蓋呈 90 度）」，起床記得執行「慢三拍」。
+                        </p>
+                    </div>
+                </div>
+
+                <button type="button" onclick="addHazardToActionList()" class="w-full bg-safe-600 hover:bg-safe-500 text-white font-black py-4 px-5 rounded-2xl text-lg shadow-lg transition flex items-center justify-center gap-2 active:scale-98">
+                    <i class="fa-solid fa-plus-circle text-2xl"></i>
+                    <span>加入「家屬改善任務清單」</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- PAGE 2: 用藥與保命口訣 (Medication, Slow 3-Step Timer & Safety) -->
+        <!-- =============================================================== -->
+        <section id="page-safety" class="hidden space-y-6 fade-in">
+            <!-- Interactive "起床慢三拍" 30-Second Guided Timer -->
+            <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-7 shadow-xl border-4 border-amber-400 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="bg-amber-400 text-slate-950 font-black px-3 py-1 rounded-full text-xs sm:text-sm">互動式床邊練習器</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-amber-300 mt-1">🛏️ 起床「慢三拍」30 秒引導器</h2>
+                    </div>
+                    <button type="button" onclick="speakText('起床慢三拍口訣：第一拍，醒來先躺在床上動動手腳三十秒；第二拍，慢慢坐起來在床邊坐穩三十秒，確定不會頭暈；第三拍，雙腳踩穩地板站好三十秒，不暈再開始走。')" class="bg-white/15 hover:bg-white/25 text-white font-black px-4 py-2.5 rounded-2xl text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-volume-high text-amber-300"></i>
+                        <span>聽口訣</span>
+                    </button>
+                </div>
+
+                <!-- 3 Steps Visual Indicator -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+                    <div id="step-box-1" class="p-3 sm:p-4 rounded-2xl border-2 border-amber-400 bg-amber-400/20">
+                        <div class="text-xs sm:text-sm font-black text-amber-300">第 1 拍</div>
+                        <div class="text-base sm:text-xl font-black mt-0.5">躺 30 秒</div>
+                        <div class="text-xs text-slate-200 mt-1">床上動動手腳</div>
+                    </div>
+                    <div id="step-box-2" class="p-3 sm:p-4 rounded-2xl border-2 border-slate-700 bg-slate-800/70 opacity-60">
+                        <div class="text-xs sm:text-sm font-black text-amber-300">第 2 拍</div>
+                        <div class="text-base sm:text-xl font-black mt-0.5">坐 30 秒</div>
+                        <div class="text-xs text-slate-200 mt-1">床緣坐穩不暈</div>
+                    </div>
+                    <div id="step-box-3" class="p-3 sm:text-base p-4 rounded-2xl border-2 border-slate-700 bg-slate-800/70 opacity-60">
+                        <div class="text-xs sm:text-sm font-black text-amber-300">第 3 拍</div>
+                        <div class="text-base sm:text-xl font-black mt-0.5">站 30 秒</div>
+                        <div class="text-xs text-slate-200 mt-1">踩穩再邁步</div>
+                    </div>
+                </div>
+
+                <!-- Countdown & Progress Bar -->
+                <div class="bg-slate-800 rounded-2xl p-5 text-center space-y-3 border border-slate-700">
+                    <div id="slow3-instruction" class="text-lg sm:text-xl font-black text-white">
+                        準備好了嗎？按下方綠色按鈕開始「第 1 拍：平躺動手腳 30 秒」
+                    </div>
+                    <div class="text-5xl sm:text-6xl font-black font-mono text-amber-300">
+                        <span id="slow3-seconds">30</span> <span class="text-2xl text-slate-300">秒</span>
+                    </div>
+                    <div class="w-full bg-slate-700 h-4 rounded-full overflow-hidden">
+                        <div id="slow3-bar" class="bg-safe-500 h-full transition-all duration-500" style="width: 100%"></div>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button type="button" onclick="startSlow3Timer()" id="btn-slow3-start" class="bg-safe-600 hover:bg-safe-500 text-white font-black px-6 py-3.5 rounded-2xl text-lg shadow-lg flex items-center gap-2">
+                            <i class="fa-solid fa-play"></i>
+                            <span>開始這一拍 (30秒)</span>
+                        </button>
+                        <button type="button" onclick="nextSlow3Step()" class="bg-warm-600 hover:bg-warm-500 text-white font-black px-5 py-3.5 rounded-2xl text-base shadow">
+                            下一拍 ➔
+                        </button>
+                        <button type="button" onclick="resetSlow3()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-4 py-3.5 rounded-2xl text-base">
+                            重頭開始
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive High-Risk Medications Self-Check Table -->
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-rose-400 shadow-md space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-rose-100 pb-4">
+                    <div>
+                        <span class="bg-rose-600 text-white font-black px-3 py-1 rounded-full text-xs sm:text-sm">互動式藥物安全快篩</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-rose-900 mt-1">
+                            💊 高跌倒風險用藥自我檢視表
+                        </h2>
+                        <p class="text-sm sm:text-base font-bold text-slate-700 mt-1">
+                            請勾選長輩目前有在吃的藥物類別（可複選），下方會即時顯示防跌提醒：
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="med-selected-badge" class="bg-rose-100 text-rose-900 border border-rose-300 font-black px-3.5 py-2 rounded-2xl text-sm sm:text-base">
+                            已勾選 0 項
+                        </span>
+                        <button type="button" onclick="clearMedChecks()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-black px-3.5 py-2 rounded-2xl text-sm border border-slate-300 transition">
+                            清除重選
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Checkable Interactive Table -->
+                <div class="overflow-x-auto rounded-2xl border-2 border-slate-300">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-rose-50 border-b-2 border-slate-300 text-slate-900">
+                                <th class="py-3.5 px-3 sm:px-4 text-center font-black text-base sm:text-lg w-20">勾選</th>
+                                <th class="py-3.5 px-3 sm:px-4 font-black text-base sm:text-lg">藥物類別</th>
+                                <th class="py-3.5 px-3 sm:px-4 font-black text-base sm:text-lg hidden sm:table-cell">常見用途與例子</th>
+                            </tr>
+                        </thead>
+                        <tbody id="med-table-body" class="divide-y-2 divide-slate-200">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Polypharmacy Warning Banner (Shown when >= 2 medications selected) -->
+                <div id="med-poly-warning" class="hidden bg-amber-100 border-4 border-amber-500 rounded-2xl p-4 sm:p-5 space-y-2 shadow-sm">
+                    <div class="flex items-center gap-2.5 text-amber-950 font-black text-lg sm:text-xl">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-600 text-2xl shrink-0"></i>
+                        <span>⚠️ 多重用藥風險提醒（已勾選 2 種以上）</span>
+                    </div>
+                    <p class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+                        同時服用多種容易引起頭暈、嗜睡或血壓波動的藥物，交互作用會讓跌倒風險大幅倍增！建議下次回診時<span class="text-rose-700 underline decoration-2">帶齊所有藥袋（含不同科別或保健品）請醫師或社區藥師協助整合與檢視用藥清單</span>，切勿自行突然停藥。
+                    </p>
+                </div>
+
+                <!-- Dynamic Medication Reminders Output Area -->
+                <div id="med-detail-container" class="space-y-3">
+                    <div class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center text-slate-600 font-bold text-base sm:text-lg">
+                        👆 請在上方表格勾選長輩正在服用的藥物，系統將在此即時列出「常見副作用」與「防跌提醒」。
+                    </div>
+                </div>
+
+                <!-- Medical Disclaimer -->
+                <div class="bg-slate-100 border border-slate-300 rounded-2xl p-3.5 text-xs sm:text-sm font-bold text-slate-600 leading-relaxed flex items-start gap-2">
+                    <i class="fa-solid fa-circle-info text-slate-500 mt-0.5 shrink-0"></i>
+                    <span>衛教與免責提醒：本檢視表僅供日常居家照護與衛教參考，實際用藥風險依個人體質與病情而定；若服藥後出現明顯頭暈、無力或走路不穩，切勿自行停藥，請儘速洽詢原開立醫師或藥師評估調整。</span>
+                </div>
+            </div>
+
+            <!-- Living Alone 3 Life-Saving Principles -->
+            <div class="bg-calm-50 rounded-3xl p-5 sm:p-7 border-2 border-calm-600 shadow-md space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-calm-100 pb-3">
+                    <h2 class="text-xl sm:text-2xl font-black text-calm-900">
+                        🏠 獨居長輩保命三原則
+                    </h2>
+                    <button type="button" onclick="speakText('獨居長輩保命三原則：第一，絕不爬椅子拿高處物品，常用物品一律放在腰部到胸口高度；第二，隨身攜帶緊急求救鈴或手機，跌倒時勇敢求助，千萬別怕麻煩別人；第三，床邊放感應夜燈與水杯，減少半夜摸黑走動。')" class="bg-calm-600 hover:bg-calm-700 text-white font-black px-4 py-2 rounded-2xl text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-volume-high"></i>
+                        <span>語音提醒</span>
+                    </button>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="bg-white border-2 border-calm-600/30 rounded-2xl p-4 flex items-start gap-3.5">
+                        <span class="w-10 h-10 rounded-xl bg-calm-600 text-white font-black text-xl flex items-center justify-center shrink-0">1</span>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-black text-slate-900">絕不爬椅子拿高物</h3>
+                            <p class="text-base font-bold text-slate-700 mt-0.5">常用鍋碗、藥盒與衣物一律放在「腰部到胸口高度」的櫃子。</p>
+                        </div>
+                    </div>
+                    <div class="bg-white border-2 border-calm-600/30 rounded-2xl p-4 flex items-start gap-3.5">
+                        <span class="w-10 h-10 rounded-xl bg-calm-600 text-white font-black text-xl flex items-center justify-center shrink-0">2</span>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-black text-slate-900">隨身帶緊急求救鈴／手機</h3>
+                            <p class="text-base font-bold text-slate-700 mt-0.5">如果不小心跌倒，請勇敢按鈴或打電話求助，千萬別怕麻煩家人或鄰居！</p>
+                        </div>
+                    </div>
+                    <div class="bg-white border-2 border-calm-600/30 rounded-2xl p-4 flex items-start gap-3.5">
+                        <span class="w-10 h-10 rounded-xl bg-calm-600 text-white font-black text-xl flex items-center justify-center shrink-0">3</span>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-black text-slate-900">床邊放感應夜燈與水杯</h3>
+                            <p class="text-base font-bold text-slate-700 mt-0.5">減少半夜摸黑走動找水喝或找電燈開關的風險。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- PAGE 3: 家屬改善行動單 (Week 1 & Week 2 Dual Follow-up)          -->
+        <!-- =============================================================== -->
+        <section id="page-action" class="hidden space-y-6 fade-in print-area">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-slate-300 shadow-md space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <span class="bg-safe-600 text-white font-black px-3 py-1 rounded-full text-xs sm:text-sm">家屬「安全執行者」任務單</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
+                            📋 居家安全改善雙週追蹤表
+                        </h2>
+                    </div>
+                    <button type="button" onclick="window.print()" class="no-print bg-slate-900 hover:bg-slate-800 text-white font-black px-4 py-3 rounded-2xl text-base shadow flex items-center gap-2">
+                        <i class="fa-solid fa-print"></i>
+                        <span>列印 / 匯出改善單</span>
+                    </button>
+                </div>
+
+                <!-- Elder & Executor Name Inputs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-warm-50 p-4 rounded-2xl border-2 border-warm-200">
+                    <div>
+                        <label class="block text-sm font-black text-slate-800 mb-1">👴👵 長輩姓名：</label>
+                        <input type="text" id="input-elder-name" oninput="saveActionMeta()" placeholder="請輸入長輩姓名（例如：陳阿嬤）" class="w-full bg-white border-2 border-slate-300 focus:border-warm-600 rounded-xl px-4 py-3 text-base font-bold outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-black text-slate-800 mb-1">🦸‍♂️ 家屬「安全執行者」姓名：</label>
+                        <input type="text" id="input-executor-name" oninput="saveActionMeta()" placeholder="請輸入負責改善的家人（例如：長子）" class="w-full bg-white border-2 border-slate-300 focus:border-warm-600 rounded-xl px-4 py-3 text-base font-bold outline-none">
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="bg-safe-50 border-2 border-safe-500 rounded-2xl p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-base sm:text-lg font-black text-safe-900">居家安全改善完成進度：</span>
+                        <span id="action-progress-text" class="text-xl sm:text-2xl font-black text-safe-700">0% (0 / 5 項)</span>
+                    </div>
+                    <div class="w-full bg-safe-100 h-5 rounded-full overflow-hidden border border-safe-300">
+                        <div id="action-progress-bar" class="bg-safe-600 h-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Add Custom Item -->
+                <div class="flex flex-col sm:flex-row gap-2 no-print">
+                    <input type="text" id="custom-hazard-input" placeholder="新增其他需要改善的項目（例如：門口台階貼反光條）" class="flex-1 bg-slate-50 border-2 border-slate-300 rounded-2xl px-4 py-3 text-base font-bold outline-none focus:border-safe-600">
+                    <button type="button" onclick="addCustomActionItem()" class="bg-warm-600 hover:bg-warm-700 text-white font-black px-5 py-3 rounded-2xl text-base shadow shrink-0">
+                        <i class="fa-solid fa-plus mr-1"></i>新增項目
+                    </button>
+                </div>
+
+                <!-- Action Checklist Cards -->
+                <div id="action-items-container" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- PAGE 4: 每日扶椅運動打卡 & 進步紀錄                               -->
+        <!-- =============================================================== -->
+        <section id="page-exercise" class="hidden space-y-6 fade-in">
+            <!-- Chair Exercise 7-Day Stamp Card -->
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-safe-500 shadow-md space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-safe-100 pb-4">
+                    <div>
+                        <span class="bg-safe-600 text-white font-black px-3 py-1 rounded-full text-xs sm:text-sm">每天只要 10 分鐘・大腿更有力</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
+                            🪑 每週扶椅肌力運動打卡表
+                        </h2>
+                        <p class="text-sm sm:text-base font-bold text-rose-700 mt-1">
+                            ⚠️ 安全提醒：一定要用「沒有輪子、椅背穩固」的餐椅扶穩練習！
+                        </p>
+                    </div>
+                    <div class="bg-safe-100 border-2 border-safe-600 px-4 py-2.5 rounded-2xl text-center">
+                        <span class="text-xs font-black text-safe-900 block">本週已完成</span>
+                        <strong id="ex-week-count" class="text-2xl font-black text-safe-700">0 / 7 天</strong>
+                    </div>
+                </div>
+
+                <div id="exercise-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Before & After Progress Comparison Card -->
+            <div class="bg-calm-50 rounded-3xl p-5 sm:p-7 border-2 border-calm-600 shadow-md space-y-5">
+                <div>
+                    <span class="bg-calm-600 text-white font-black px-3 py-1 rounded-full text-xs sm:text-sm">前後測進步對照小卡</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
+                        📊 長輩腳力與防跌信心進步紀錄
+                    </h2>
+                    <p class="text-sm sm:text-base font-bold text-slate-700 mt-1">
+                        和護理人員一起紀錄「初次訪視」與「第 2 週追蹤」的進步成果！
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Metric 1: 30-Second Chair Stand -->
+                    <div class="bg-white rounded-2xl p-5 border-2 border-calm-600/40 space-y-3">
+                        <h3 class="text-lg sm:text-xl font-black text-calm-900">
+                            1. 30 秒坐站測試（次數越多腳越有力）
+                        </h3>
+                        <p class="text-xs sm:text-sm font-bold text-slate-600">雙手抱胸，30 秒內從穩固椅子站起再坐下的次數：</p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-black text-slate-600 mb-1">初次訪視（衛教前）</label>
+                                <div class="flex items-center gap-1">
+                                    <input type="number" id="cs-before" oninput="updateProgressComparison()" placeholder="0" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 text-xl font-black text-center">
+                                    <span class="font-black text-slate-700">次</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-black text-safe-700 mb-1">第 2 週追蹤（衛教後）</label>
+                                <div class="flex items-center gap-1">
+                                    <input type="number" id="cs-after" oninput="updateProgressComparison()" placeholder="0" class="w-full border-2 border-safe-500 rounded-xl px-3 py-2.5 text-xl font-black text-center text-safe-700">
+                                    <span class="font-black text-slate-700">次</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="cs-diff-badge" class="bg-slate-100 text-slate-700 font-black text-sm p-3 rounded-xl text-center">
+                            輸入前後測次數，自動計算腳力進步幅度！
+                        </div>
+                    </div>
+
+                    <!-- Metric 2: Short FES-I Confidence Score -->
+                    <div class="bg-white rounded-2xl p-5 border-2 border-calm-600/40 space-y-3">
+                        <h3 class="text-lg sm:text-xl font-black text-calm-900">
+                            2. 防跌信心分數（Short FES-I，7–28 分）
+                        </h3>
+                        <p class="text-xs sm:text-sm font-bold text-slate-600">分數越低，代表長輩走路、洗澡越安心不害怕跌倒：</p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-black text-slate-600 mb-1">初次訪視（衛教前）</label>
+                                <div class="flex items-center gap-1">
+                                    <input type="number" id="fesi-before" min="7" max="28" oninput="updateProgressComparison()" placeholder="16" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 text-xl font-black text-center">
+                                    <span class="font-black text-slate-700">分</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-black text-safe-700 mb-1">第 2 週追蹤（衛教後）</label>
+                                <div class="flex items-center gap-1">
+                                    <input type="number" id="fesi-after" min="7" max="28" oninput="updateProgressComparison()" placeholder="11" class="w-full border-2 border-safe-500 rounded-xl px-3 py-2.5 text-xl font-black text-center text-safe-700">
+                                    <span class="font-black text-slate-700">分</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="fesi-diff-badge" class="bg-slate-100 text-slate-700 font-black text-sm p-3 rounded-xl text-center">
+                            家裡扶手與夜燈裝好後，擔憂分數下降代表更有信心！
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Muscle Strength & Fall Risk Assessment Form -->
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-warm-500 shadow-md space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-warm-100 pb-4">
+                    <div>
+                        <span class="bg-warm-600 text-white font-black px-3 py-1 rounded-full text-xs sm:text-sm">下肢肌力與肌少症自我篩檢</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
+                            💪 長輩下肢肌力評估表（5 題快篩）
+                        </h2>
+                        <p class="text-sm sm:text-base font-bold text-slate-700 mt-1">
+                            請依照長輩「最近一個月」的實際情況點選，系統會自動計算肌力等級：
+                        </p>
+                    </div>
+                    <button type="button" onclick="speakMuscleAssessment()" class="bg-warm-100 hover:bg-warm-200 text-warm-900 font-black px-4 py-2.5 rounded-2xl text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-volume-high"></i>
+                        <span>唸出評估題目</span>
+                    </button>
+                </div>
+
+                <!-- 5 Assessment Questions -->
+                <div id="muscle-assessment-list" class="space-y-4">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Assessment Result Banner -->
+                <div id="muscle-result-box" class="bg-slate-100 border-2 border-slate-300 rounded-2xl p-5 space-y-2 transition">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-base sm:text-lg font-black text-slate-800">評估總分（0–10 分，4 分以上需注意肌力不足）：</span>
+                        <span id="muscle-total-score" class="text-2xl sm:text-3xl font-black text-warm-700">尚未完成（0 / 5 題）</span>
+                    </div>
+                    <p id="muscle-result-advice" class="text-base sm:text-lg font-bold text-slate-700 leading-relaxed">
+                        請點選上方 5 題最符合長輩現況的按鈕，完成後將顯示專屬肌力建議。
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Large Touch-Friendly Tab Navigation -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white border-t-4 border-slate-300 shadow-2xl z-40 no-print">
+        <div class="max-w-4xl mx-auto grid grid-cols-4 gap-1 p-1.5">
+            <button type="button" onclick="switchPage('map')" id="nav-map" class="nav-btn py-2.5 px-1 rounded-2xl bg-warm-600 text-white font-black flex flex-col items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-magnifying-glass-location text-xl"></i>
+                <span class="text-xs sm:text-sm leading-tight">找找看地圖</span>
+            </button>
+            <button type="button" onclick="switchPage('safety')" id="nav-safety" class="nav-btn py-2.5 px-1 rounded-2xl text-slate-700 hover:bg-slate-100 font-black flex flex-col items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-pills text-xl"></i>
+                <span class="text-xs sm:text-sm leading-tight">用藥與慢三拍</span>
+            </button>
+            <button type="button" onclick="switchPage('action')" id="nav-action" class="nav-btn py-2.5 px-1 rounded-2xl text-slate-700 hover:bg-slate-100 font-black flex flex-col items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-list-check text-xl"></i>
+                <span class="text-xs sm:text-sm leading-tight">改善行動單</span>
+            </button>
+            <button type="button" onclick="switchPage('exercise')" id="nav-exercise" class="nav-btn py-2.5 px-1 rounded-2xl text-slate-700 hover:bg-slate-100 font-black flex flex-col items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-person-walking text-xl"></i>
+                <span class="text-xs sm:text-sm leading-tight">扶椅運動打卡</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // =========================================================================
+        // 1. DATA: 9 HOME HAZARDS (Route 1 & Route 2)
+        // =========================================================================
+        const HAZARDS = {
+            r1_1: {
+                route: "route1",
+                badge: "🛏️ 路線一・檢核點 #1（床鋪高度）",
+                shortName: "1. 床鋪高度 & 起床太快",
+                title: "1. 床鋪高度不適 & 起床太快",
+                why: "吃降血壓藥或利尿劑半夜常起床上廁所，若床太高、太矮或急著下床，容易頭暈跌倒。",
+                fix: "坐床緣時「雙腳要能平穩踩地（膝蓋呈 90 度）」，起床記得執行「慢三拍」。",
+                actionTitle: "調整床鋪高度並張貼「起床慢三拍」提醒卡"
+            },
+            r1_2: {
+                route: "route1",
+                badge: "🛏️ 路線一・檢核點 #2（臥室地面）",
+                shortName: "2. 床邊小地毯 & 電線",
+                title: "2. 床邊小地毯滑動 & 地上電線絆腳",
+                why: "長輩走路抬腳高度變低，鬆動的地毯邊緣或延長線很容易勾住拖鞋絆倒。",
+                fix: "收掉床邊會滑動的小地毯，電線用膠帶或壓線條沿牆壁固定好。",
+                actionTitle: "收起床邊滑動小地毯，延長線沿牆壁固定"
+            },
+            r1_3: {
+                route: "route1",
+                badge: "🌙 路線一・檢核點 #3（夜間走道）",
+                shortName: "3. 走道半夜太暗",
+                title: "3. 走道半夜太暗（摸黑上廁所）",
+                why: "長輩眼睛暗適應變慢，半夜摸黑去廁所容易撞到家具或踩空跌倒。",
+                fix: "在床邊和通往廁所的走道插上「人體感應小夜燈」，腳一落地就自動亮燈。",
+                actionTitle: "在床邊及通往廁所走道插上「人體感應小夜燈」"
+            },
+            r1_4: {
+                route: "route1",
+                badge: "🚽 路線一・檢核點 #4（浴室馬桶）",
+                shortName: "4. 馬桶旁無扶手",
+                title: "4. 馬桶旁邊沒有安全扶手",
+                why: "膝蓋無力或關節僵硬時，蹲下和站起來若沒有扶手借力，很容易重心不穩向後倒。",
+                fix: "在馬桶側牆安裝穩固的「L 型安全扶手」（千萬不能抓毛巾架借力！）。",
+                actionTitle: "在馬桶側牆安裝穩固的「L 型防滑安全扶手」"
+            },
+            r1_5: {
+                route: "route1",
+                badge: "🚿 路線一・檢核點 #5（浴室淋浴）",
+                shortName: "5. 浴室地板濕滑",
+                title: "5. 浴室地板濕滑（站著洗澡）",
+                why: "肥皂水加上積水讓磁磚非常滑，站著洗澡單腳抬起穿褲子時最危險。",
+                fix: "鋪上吸盤式止滑墊、放一張穩固的「防滑洗澡椅」坐著洗，浴室門口放求救鈴。",
+                actionTitle: "鋪設吸盤式止滑墊並配置「防滑洗澡椅」"
+            },
+            r2_1: {
+                route: "route2",
+                badge: "🛋️ 路線二・檢核點 #1（客廳座椅）",
+                shortName: "1. 沙發太低太軟",
+                title: "1. 沙發太低、太軟、沒有扶手",
+                why: "深陷在軟沙發裡會讓膝蓋高於屁股，站起來非常吃力，容易往前撲倒。",
+                fix: "改坐椅面穩固、有兩邊扶手的椅子，或加一塊硬質坐墊把椅子墊高。",
+                actionTitle: "改用有雙側扶手的穩固座椅，或加裝硬質增高坐墊"
+            },
+            r2_2: {
+                route: "route2",
+                badge: "📦 路線二・檢核點 #2（客廳走道）",
+                shortName: "2. 客廳走道堆雜物",
+                title: "2. 客廳走道堆雜物、報紙與矮凳",
+                why: "報紙、藥袋、小矮凳堆在沙發旁，走路空間變窄，轉身很容易絆倒。",
+                fix: "清出寬敞的走道（至少 80–90 公分寬），雜物通通收進櫃子裡。",
+                actionTitle: "清空客廳至廚房走道雜物，保持 90 公分寬敞通道"
+            },
+            r2_3: {
+                route: "route2",
+                badge: "🗄️ 路線二・檢核點 #3（廚房高櫃）",
+                shortName: "3. 常用鍋碗放太高",
+                title: "3. 常用鍋碗放高櫃（爬椅子拿取）",
+                why: "長輩自己踩椅子或矮凳拿高櫃裡的東西，是家裡高處摔落的最大原因！",
+                fix: "把每天要用的鍋碗、調味料移到「腰部到胸口高度」，貼上「嚴禁爬椅子」。",
+                actionTitle: "將常用鍋碗調味料移到「腰部至胸口高度」櫃層"
+            },
+            r2_4: {
+                route: "route2",
+                badge: "💧 路線二・檢核點 #4（廚房地面）",
+                shortName: "4. 水槽前水漬油漬",
+                title: "4. 廚房水槽前有水漬油漬",
+                why: "洗菜噴水、炒菜油煙讓地板變滑，穿平滑拖鞋走過去很容易滑倒。",
+                fix: "水槽前鋪防滑吸水地墊，幫長輩換一雙鞋底有深紋路的「防滑包鞋」。",
+                actionTitle: "水槽前鋪防滑吸水地墊，更換深紋路防滑室內鞋"
+            }
+        };
+
+        // =========================================================================
+        // 2. STATE & INITIALIZATION
+        // =========================================================================
+        let currentRoute = 'route1';
+        let currentHazardId = 'r1_1';
+        let viewedHazards = new Set(['r1_1']);
+        let isExtraLarge = false;
+        let voiceLang = localStorage.getItem('steady_voice_lang') || 'zh-TW'; // 'zh-TW' or 'nan-TW'
+        let karaokeTimer = null;
+
+        let actionItems = JSON.parse(localStorage.getItem('steady_action_items')) || [
+            { id: 'def1', text: "在床邊及通往廁所走道插上「人體感應小夜燈」", selected: true, w1: true, w2: false },
+            { id: 'def2', text: "收起床邊滑動小地毯，延長線沿牆壁固定", selected: true, w1: true, w2: true },
+            { id: 'def3', text: "在馬桶側牆安裝穩固的「L 型防滑安全扶手」", selected: true, w1: false, w2: false },
+            { id: 'def4', text: "鋪設吸盤式止滑墊並配置「防滑洗澡椅」", selected: true, w1: true, w2: false },
+            { id: 'def5', text: "將常用鍋碗調味料移到「腰部至胸口高度」櫃層", selected: true, w1: false, w2: false }
+        ];
+
+        let exerciseDays = JSON.parse(localStorage.getItem('steady_exercise_days')) || [
+            { day: "星期一", title: "坐姿交替抬腿", desc: "扶椅背坐穩，左右膝蓋輪流抬高各 10 次", done: true },
+            { day: "星期二", title: "扶椅墊腳尖訓練", desc: "雙手扶穩椅背，慢慢墊起腳尖維持 3 秒 × 10 次", done: false },
+            { day: "星期三", title: "扶椅微深蹲練習", desc: "扶椅背屁股微向後坐（膝蓋不超過腳尖）× 8 次", done: false },
+            { day: "星期四", title: "側抬腿強化臀肌", desc: "扶椅背單腳向側面慢慢抬起各 10 次", done: false },
+            { day: "星期五", title: "坐姿伸膝勾腳尖", desc: "坐穩伸直單腳並勾腳尖 5 秒，強化大腿前側", done: false },
+            { day: "星期六", title: "扶椅單腳站立平衡", desc: "雙手輕扶椅背，練習單腳站立 10 秒 × 3 回", done: false },
+            { day: "星期日", title: "全身伸展與轉腳踝", desc: "轉動腳踝、伸展小腿與肩頸，放鬆肌肉", done: false }
+        ];
+
+        const MUSCLE_QUESTIONS = [
+            { id: 'q1', title: '1. 拿重物力氣（提起約 4.5 公斤物品，如一桶家庭號鮮奶或米袋）', opts: ['完全沒問題 (0分)', '有點吃力 (1分)', '非常吃力或拿不動 (2分)'] },
+            { id: 'q2', title: '2. 室內行走能力（從客廳走到臥室或廁所的穩定度）', opts: ['走得很穩沒問題 (0分)', '走起來有點吃力 (1分)', '需要扶牆、拿拐杖或人攙扶 (2分)'] },
+            { id: 'q3', title: '3. 起身站立能力（從床鋪或有扶手的椅子站起來）', opts: ['輕鬆站起來 (0分)', '需要撐一下才有辦法站起 (1分)', '沒有別人幫忙就站不起來 (2分)'] },
+            { id: 'q4', title: '4. 爬樓梯力氣（連續爬一層樓，約 10 階樓梯）', opts: ['可以順利爬上去 (0分)', '中間需要停下來喘氣扶欄杆 (1分)', '完全沒辦法爬樓梯 (2分)'] },
+            { id: 'q5', title: '5. 過去一年內跌倒次數（包含滑倒、絆倒或腿軟坐地）', opts: ['完全沒有跌倒過 (0分)', '跌倒過 1 到 3 次 (1分)', '跌倒過 4 次以上 (2分)'] }
+        ];
+
+        let muscleAnswers = JSON.parse(localStorage.getItem('steady_muscle_answers')) || {};
+
+        const HIGH_RISK_MEDS = [
+            {
+                id: 'med_sleep',
+                name: '鎮靜安眠藥 ／ 抗焦慮藥',
+                examples: '如：助眠藥、鎮定劑、放鬆神經藥物',
+                sideEffects: '嗜睡、隔天早上精神昏沉、反應變慢、肌肉無力、步態不穩。',
+                tip: '睡前請先上完廁所再吃藥，吃完立刻上床休息；半夜若需起床，務必開小夜燈並執行「起床慢三拍」。'
+            },
+            {
+                id: 'med_bp',
+                name: '降血壓藥 ／ 心血管用藥',
+                examples: '如：高血壓藥、心絞痛或攝護腺肥大用藥',
+                sideEffects: '姿勢性低血壓（站起來瞬間血壓下降）、頭暈目眩、眼前發黑、疲倦。',
+                tip: '從躺著或坐著要站起來時動作一定要放慢，先在床緣坐穩 30 秒確認不暈再站立。'
+            },
+            {
+                id: 'med_diuretic',
+                name: '利尿劑（排水消水腫藥）',
+                examples: '如：高血壓或心臟、腎臟科開立的排水藥',
+                sideEffects: '頻尿、急尿、電解質不平衡（低血鉀引起腳抽筋或全身軟弱無力）。',
+                tip: '若醫師未特別指定，建議白天（早上或下午）服用，避免傍晚後吃藥導致半夜頻繁摸黑跑廁所。'
+            },
+            {
+                id: 'med_sugar',
+                name: '降血糖藥 ／ 胰島素',
+                examples: '如：口服降血糖藥、餐前或睡前胰島素',
+                sideEffects: '若進食太少或延誤用餐，容易發生「低血糖」（冒冷汗、手抖、心悸、頭暈甚至昏倒）。',
+                tip: '服藥或施打胰島素後務必按時定量進食；隨身及床邊放幾顆方糖或糖果，一感到頭暈手抖立刻補充。'
+            },
+            {
+                id: 'med_antihistamine',
+                name: '抗組織胺 ／ 抗膽鹼藥',
+                examples: '如：感冒流鼻水藥、過敏止癢藥、暈車藥、膀胱過動藥',
+                sideEffects: '愛睏想睡、視線模糊、注意力不集中、口乾或排尿困難。',
+                tip: '感冒藥或過敏藥常含第一代抗組織胺，服藥期間走路與上下樓梯要特別專心扶好扶手。'
+            },
+            {
+                id: 'med_pain',
+                name: '強效止痛藥 ／ 肌肉鬆弛劑',
+                examples: '如：骨科或復健科開立的肌肉放鬆藥、中樞性止痛藥',
+                sideEffects: '全身肌肉軟綿無力、頭昏腦脹、嗜睡、平衡感變差。',
+                tip: '剛開始吃肌肉鬆弛劑時最容易腳軟，起身與走路時建議使用助行器或手杖支撐，避免單獨走遠路。'
+            },
+            {
+                id: 'med_neuro',
+                name: '抗憂鬱藥 ／ 抗精神病藥 ／ 抗癲癇藥',
+                examples: '如：情緒調節藥、神經痛用藥、身心科或神經科用藥',
+                sideEffects: '嗜睡、頭暈、姿勢性低血壓、動作遲緩或手腳輕微顫抖。',
+                tip: '這類藥物需要穩定血中濃度，千萬不可自行突然停藥或增減劑量；若頭暈明顯請記錄發生時間並回診與醫師討論。'
+            }
+        ];
+
+        let selectedMeds = new Set(JSON.parse(localStorage.getItem('steady_selected_meds')) || []);
+
+        // =========================================================================
+        // 3. ACCESSIBILITY: EXTRA LARGE FONT, TAIWANESE VOICE & KARAOKE HIGHLIGHT
+        // =========================================================================
+        function toggleFontSize() {
+            isExtraLarge = !isExtraLarge;
+            document.documentElement.classList.toggle('extra-large', isExtraLarge);
+            document.getElementById('font-toggle-label').innerText = isExtraLarge ? '標準字體' : '特大字體';
+            showToast(isExtraLarge ? '已切換為「特大字體模式」' : '已恢復標準大字體');
+        }
+
+        function toggleVoiceLang() {
+            voiceLang = voiceLang === 'zh-TW' ? 'nan-TW' : 'zh-TW';
+            localStorage.setItem('steady_voice_lang', voiceLang);
+            updateVoiceLangUI();
+            const isTai = voiceLang === 'nan-TW';
+            showToast(isTai ? '已切換為「台灣台語（偏漳腔・台羅對照）」' : '已切換為「國語語音」');
+            speakText(isTai ? '你好，這馬是台灣台語語音說明，字體會綴著聲音變色喔！' : '您好，現在是國語語音說明，字體會跟著聲音標示喔！');
+        }
+
+        function updateVoiceLangUI() {
+            const label = document.getElementById('lang-toggle-label');
+            const btn = document.getElementById('btn-lang-toggle');
+            if (!label || !btn) return;
+            if (voiceLang === 'nan-TW') {
+                label.innerText = '語音：台灣台語';
+                btn.className = "bg-warm-600 hover:bg-warm-700 text-white border-2 border-warm-700 font-black px-3 py-2.5 rounded-2xl shadow-sm text-sm sm:text-base flex items-center gap-1.5 transition active:scale-95";
+            } else {
+                label.innerText = '語音：國語';
+                btn.className = "bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-500 font-black px-3 py-2.5 rounded-2xl shadow-sm text-sm sm:text-base flex items-center gap-1.5 transition active:scale-95";
+            }
+        }
+
+        // 教育部臺灣台語推薦用字＋自然台灣口語轉換（偏漳腔）
+        function convertToTaiwaneseScript(text) {
+            return text
+                .replace(/歡迎使用踏實不跌跤照護包。請長輩和家人一起點擊地圖上閃爍的紅色危險圓點，看看家裡哪些地方最容易跌倒，以及怎麼改善最安全。/g,
+                    '歡迎大家作伙來用「踏實袂跋倒」照護包。請阿公、阿嬤佮厝內的人作伙揤地圖頂懸一直閃的紅色危險圓點，看覓厝裡佗位上蓋容易跋倒，閣有按怎改上安全。')
+                .replace(/起床慢三拍口訣：第一拍，醒來先躺在床上動動手腳三十秒；第二拍，慢慢坐起來在床邊坐穩三十秒，確定不會頭暈；第三拍，雙腳踩穩地板站好三十秒，不暈再開始走。/g,
+                    '起床慢三拍口訣：第一拍，精神起來先倒踮眠床頂，振動手腳三十秒；第二拍，慢慢仔坐起來，踮床邊坐予穩三十秒，確定袂頭眩；第三拍，雙跤踏穩塗跤徛好三十秒，袂眩才開始行。')
+                .replace(/獨居長輩保命三原則：第一，絕不爬椅子拿高處物品，常用物品一律放在腰部到胸口高度；第二，隨身攜帶緊急求救鈴或手機，跌倒時勇敢求助，千萬別怕麻煩別人；第三，床邊放感應夜燈與水杯，減少半夜摸黑走動。/g,
+                    '家己蹛的序大人保命三原則：第一，千萬毋通 peh 椅仔提懸處的物件，定用的物件攏愛囥踮腰部到胸坎懸度；第二，身軀邊愛紮緊急求救鈴抑是手機仔，跋倒的時陣勇敢求救，千萬毋通驚麻煩別人；第三，眠床邊愛囥感應小夜燈佮水杯仔，減少半暝摸烏暗行路。')
+                .replace(/長輩下肢肌力評估表，共有五題。第一題，拿四點五公斤重物會不會吃力；第二題，在室內走路穩不穩；第三題，從床邊或椅子站起來會不會吃力；第四題，爬一層樓梯會不會喘或需要扶欄杆；第五題，過去一年內有沒有跌倒過。請依實際狀況點選按鈕。/g,
+                    '序大人下肢肌力評估表，攏總有五題。第一題，提四點五公斤重物會不會食力；第二題，踮厝內行路穩不穩；第三題，對床邊抑是椅仔徛起來會不會食力；第四題，peh 一層樓梯會不會喘抑是需要扶欄杆；第五題，過去一年內敢有跋倒過。請照實際狀況揤按鈕。')
+                .replace(/第 1 拍：醒來先躺在床上，動動手腳、轉轉腳踝 30 秒/g, '第一拍：精神起來先倒踮眠床頂，振動手腳、轉轉跤目三十秒')
+                .replace(/第 2 拍：慢慢坐起來在床邊坐穩 30 秒，確定不會頭暈/g, '第二拍：慢慢仔坐起來，踮床邊坐予穩三十秒，確定袂頭眩')
+                .replace(/第 3 拍：雙腳踩穩地板站好 30 秒，確定站穩再開始走/g, '第三拍：雙跤踏穩塗跤徛好三十秒，確定徛穩才開始行')
+                .replace(/時間到！請進行/g, '時間到囉！請做')
+                .replace(/太棒了！起床慢三拍全部完成，現在可以安心穩穩地走路囉！/g, '足讚的！起床慢三拍攏總完成囉，這馬會當安心穩穩仔行路囉！')
+                .replace(/運動打卡成功！/g, '運動打卡成功囉，足讚的！')
+                .replace(/為什麼會跌倒：/g, '為啥物會跋倒：')
+                .replace(/怎麼改最安全：/g, '按怎改上安全：')
+                .replace(/常見副作用：/g, '定定看著的副作用：')
+                .replace(/防跌提醒：/g, '防跋倒提醒：')
+                .replace(/吃降血壓藥或利尿劑半夜常起床上廁所，若床太高、太矮或急著下床，容易頭暈跌倒。/g,
+                    '食降血壓藥仔抑是利尿劑，半暝定定愛起床放尿，若眠床傷懸、傷矮抑是趕緊落床，真容易頭眩跋倒。')
+                .replace(/坐床緣時「雙腳要能平穩踩地（膝蓋呈 90 度）」，起床記得執行「慢三拍」。/g,
+                    '坐床邊的時陣，雙跤愛會當平穩踏著塗跤，起床會記得做慢三拍。')
+                .replace(/長輩走路抬腳高度變低，鬆動的地毯邊緣或延長線很容易勾住拖鞋絆倒。/g,
+                    '序大人行路gia̍h跤懸度變低，會滑動的地毯邊抑是延長線真容易勾著淺拖仔跋倒。')
+                .replace(/收掉床邊會滑動的小地毯，電線用膠帶或壓線條沿牆壁固定好。/g,
+                    '共眠床邊會滑動的小地毯收起來，電線用膠帶抑是壓線條沿壁邊固定好。')
+                .replace(/長輩眼睛暗適應變慢，半夜摸黑去廁所容易撞到家具或踩空跌倒。/g,
+                    '序大人目睭看暗處變慢，半暝摸烏暗去便所容易挵著家具抑是踏空跋倒。')
+                .replace(/在床邊和通往廁所的走道插上「人體感應小夜燈」，腳一落地就自動亮燈。/g,
+                    '踮眠床邊佮去便所的走道插人體感應小夜燈，跤一踏落塗跤就自動光起來。')
+                .replace(/膝蓋無力或關節僵硬時，蹲下和站起來若沒有扶手借力，很容易重心不穩向後倒。/g,
+                    '跤頭趺無力抑是關節硬梆梆的時陣，跍落去佮徛起來若無扶手通借力，真容易重心袂穩向後倒。')
+                .replace(/在馬桶側牆安裝穩固的「L 型安全扶手」（千萬不能抓毛巾架借力！）。/g,
+                    '踮馬桶邊仔的壁頂安裝穩固的 L 型安全扶手，千萬毋通掠面巾架借力！')
+                .replace(/肥皂水加上積水讓磁磚非常滑，站著洗澡單腳抬起穿褲子時最危險。/g,
+                    '雪文水加上積水予磁磚足滑，徛咧洗身軀單跤gia̍h起來穿褲的時陣上危險。')
+                .replace(/鋪上吸盤式止滑墊、放一張穩固的「防滑洗澡椅」坐著洗，浴室門口放求救鈴。/g,
+                    '鋪吸盤式止滑墊、囥一張穩固的防滑洗身軀椅坐咧洗，浴間門口囥求救鈴。')
+                .replace(/起床/g, '起床')
+                .replace(/廁所/g, '便所')
+                .replace(/浴室/g, '浴間')
+                .replace(/洗澡/g, '洗身軀')
+                .replace(/地板/g, '塗跤')
+                .replace(/床邊/g, '眠床邊')
+                .replace(/走路/g, '行路')
+                .replace(/跌倒/g, '跋倒')
+                .replace(/頭暈/g, '頭眩')
+                .replace(/東西/g, '物件')
+                .replace(/沒有/g, '無')
+                .replace(/不要/g, '毋通')
+                .replace(/或者/g, '抑是')
+                .replace(/我們/g, '咱');
+        }
+
+        // 台羅拼音對照輔助（偏漳腔：tsia̍h / tuā / buē / puáh-tó）
+        function buildTailoHelper(taiText) {
+            const dictionary = [
+                ['踏實袂跋倒', 'ta̍h-si̍t buē pua̍h-tó'],
+                ['序大人', 'sī-tuā-lâng'],
+                ['阿公、阿嬤', 'a-kong, a-má'],
+                ['眠床邊', 'bîn-tshn̂g-pinn'],
+                ['塗跤', 'thôo-kha'],
+                ['頭眩', 'thâu-hîn'],
+                ['跋倒', 'pua̍h-tó'],
+                ['行路', 'kiânn-lōo'],
+                ['放尿', 'pàng-jiō'],
+                ['便所', 'piān-sóo'],
+                ['浴間', 'i̍k-king'],
+                ['洗身軀', 'sé-sin-khu'],
+                ['跤頭趺', 'kha-thâu-u'],
+                ['毋通', 'm̄-thang'],
+                ['作伙', 'tsò-hué'],
+                ['這馬', 'tsit-má'],
+                ['足讚的', 'tsiok tsán--ê']
+            ];
+            const matched = dictionary.filter(([han]) => taiText.includes(han));
+            if (matched.length === 0) {
+                return '台羅發音提示（偏漳腔）：Pua̍h-tó（跋倒）・Thâu-hîn（頭眩）・Kiânn-lōo（行路）・M̄-thang（毋通）';
+            }
+            return '台羅拼音（偏漳腔）：' + matched.map(([han, tl]) => `${han}（${tl}）`).join(' ・ ');
+        }
+
+        function renderKaraokeText(text, activeIndex) {
+            const el = document.getElementById('speech-karaoke-text');
+            if (!el) return;
+            const chars = Array.from(text);
+            el.innerHTML = chars.map((ch, i) => {
+                const escaped = ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch;
+                if (i < activeIndex) {
+                    return `<span class="text-amber-300 transition-colors duration-100">${escaped}</span>`;
+                }
+                if (i === activeIndex) {
+                    return `<span class="bg-amber-400 text-slate-950 px-1 py-0.5 rounded-lg shadow-sm scale-105 inline-block">${escaped}</span>`;
+                }
+                return `<span class="text-slate-300">${escaped}</span>`;
+            }).join('');
+        }
+
+        function startKaraokeHighlight(text, rate) {
+            clearInterval(karaokeTimer);
+            const bar = document.getElementById('speech-subtitle-bar');
+            const badge = document.getElementById('speech-lang-badge');
+            const tailoEl = document.getElementById('speech-tailo-text');
+            if (bar) bar.classList.remove('hidden');
+            if (badge) {
+                badge.innerText = voiceLang === 'nan-TW'
+                    ? '🔊 台灣台語（偏漳腔）朗讀中（同步標示字體）'
+                    : '🔊 國語朗讀中（同步標示字體）';
+            }
+            if (tailoEl) {
+                if (voiceLang === 'nan-TW') {
+                    tailoEl.innerText = buildTailoHelper(text);
+                    tailoEl.classList.remove('hidden');
+                } else {
+                    tailoEl.classList.add('hidden');
+                }
+            }
+
+            let idx = 0;
+            const chars = Array.from(text);
+            renderKaraokeText(text, 0);
+            const msPerChar = Math.max(165, Math.round(260 / rate));
+
+            karaokeTimer = setInterval(() => {
+                idx++;
+                if (idx >= chars.length) {
+                    renderKaraokeText(text, chars.length);
+                    clearInterval(karaokeTimer);
+                    karaokeTimer = null;
+                } else {
+                    renderKaraokeText(text, idx);
+                }
+            }, msPerChar);
+        }
+
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('您的瀏覽器不支援語音朗讀功能', 'fa-circle-exclamation text-amber-400');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            clearInterval(karaokeTimer);
+
+            const isTai = voiceLang === 'nan-TW';
+            const displayText = isTai ? convertToTaiwaneseScript(text) : text;
+            // 移除台語朗讀時夾雜的英文拼音或括號註解，避免語音引擎唸出國語或英文腔
+            const spokenText = isTai
+                ? displayText.replace(/peh/gi, '爬').replace(/[（(][^）)]*[）)]/g, '')
+                : displayText;
+
+            const utter = new SpeechSynthesisUtterance(spokenText);
+
+            const voices = window.speechSynthesis.getVoices();
+            if (isTai) {
+                const taiVoice = voices.find(v =>
+                    v.lang.toLowerCase() === 'nan-tw' ||
+                    v.lang.toLowerCase().includes('nan') ||
+                    v.name.includes('台灣台語') ||
+                    v.name.includes('臺灣台語') ||
+                    v.name.includes('台灣閩南語') ||
+                    v.name.includes('臺灣閩南語') ||
+                    v.name.includes('台語') ||
+                    v.name.includes('Taiwanese') ||
+                    v.name.includes('Hokkien')
+                );
+                if (taiVoice) {
+                    utter.voice = taiVoice;
+                    utter.lang = taiVoice.lang;
+                } else {
+                    utter.lang = 'nan-TW';
+                    showToast('提示：若裝置未安裝台灣台語語音包，將以台語字幕搭配系統語音朗讀', 'fa-circle-info text-amber-300');
+                }
+                utter.rate = 0.85;
+                utter.pitch = 0.95;
+            } else {
+                const zhVoice = voices.find(v => v.lang === 'zh-TW' || v.lang.includes('zh'));
+                if (zhVoice) utter.voice = zhVoice;
+                utter.lang = 'zh-TW';
+                utter.rate = 0.9;
+            }
+
+            utter.onboundary = (event) => {
+                if (typeof event.charIndex === 'number') {
+                    clearInterval(karaokeTimer);
+                    karaokeTimer = null;
+                    renderKaraokeText(displayText, event.charIndex);
+                }
+            };
+
+            utter.onstart = () => {
+                document.getElementById('btn-stop-speech').classList.remove('hidden');
+                startKaraokeHighlight(displayText, utter.rate);
+            };
+            utter.onend = () => {
+                clearInterval(karaokeTimer);
+                karaokeTimer = null;
+                renderKaraokeText(displayText, Array.from(displayText).length);
+                document.getElementById('btn-stop-speech').classList.add('hidden');
+                setTimeout(() => {
+                    if (!window.speechSynthesis.speaking) {
+                        const bar = document.getElementById('speech-subtitle-bar');
+                        if (bar) bar.classList.add('hidden');
+                    }
+                }, 1600);
+            };
+            utter.onerror = () => {
+                clearInterval(karaokeTimer);
+                document.getElementById('btn-stop-speech').classList.add('hidden');
+            };
+            window.speechSynthesis.speak(utter);
+        }
+
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            clearInterval(karaokeTimer);
+            karaokeTimer = null;
+            document.getElementById('btn-stop-speech').classList.add('hidden');
+            const bar = document.getElementById('speech-subtitle-bar');
+            if (bar) bar.classList.add('hidden');
+        }
+
+        function speakCurrentHazard() {
+            const h = HAZARDS[currentHazardId];
+            speakText(`${h.title}。為什麼會跌倒：${h.why}。怎麼改最安全：${h.fix}`);
+        }
+
+        // =========================================================================
+        // 4. NAVIGATION
+        // =========================================================================
+        function switchPage(pageId) {
+            ['map', 'safety', 'action', 'exercise'].forEach(p => {
+                document.getElementById(`page-${p}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${p}`);
+                btn.classList.remove('bg-warm-600', 'text-white');
+                btn.classList.add('text-slate-700', 'hover:bg-slate-100');
+            });
+            document.getElementById(`page-${pageId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${pageId}`);
+            activeBtn.classList.remove('text-slate-700', 'hover:bg-slate-100');
+            activeBtn.classList.add('bg-warm-600', 'text-white');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 5. PAGE 1: INTERACTIVE MAP LOGIC
+        // =========================================================================
+        function switchRoom(roomName) {
+            document.querySelectorAll('.room-map').forEach(el => el.classList.remove('active'));
+            const btnBed = document.getElementById('btn-room-bedroom');
+            const btnBath = document.getElementById('btn-room-bathroom');
+
+            if (roomName === 'bedroom') {
+                document.getElementById('room-bedroom').classList.add('active');
+                btnBed.className = "py-3 px-3 rounded-xl bg-amber-600 text-white font-black text-base sm:text-lg shadow transition flex items-center justify-center gap-2";
+                btnBath.className = "py-3 px-3 rounded-xl bg-white text-slate-800 hover:bg-calm-50 font-black text-base sm:text-lg border border-slate-300 transition flex items-center justify-center gap-2";
+            } else if (roomName === 'bathroom') {
+                document.getElementById('room-bathroom').classList.add('active');
+                btnBath.className = "py-3 px-3 rounded-xl bg-calm-600 text-white font-black text-base sm:text-lg shadow transition flex items-center justify-center gap-2";
+                btnBed.className = "py-3 px-3 rounded-xl bg-white text-slate-800 hover:bg-warm-50 font-black text-base sm:text-lg border border-slate-300 transition flex items-center justify-center gap-2";
+            }
+        }
+
+        function openChecklist(num) {
+            const id = `r1_${num}`;
+            openHazard(id);
+            const card = document.getElementById('hazard-detail-card');
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function switchRoute(route) {
+            currentRoute = route;
+            const b1 = document.getElementById('btn-r1');
+            const b2 = document.getElementById('btn-r2');
+            if (route === 'route1') {
+                b1.className = "p-4 rounded-3xl border-4 border-warm-600 bg-warm-600 text-white font-black text-base sm:text-lg shadow-md transition text-center";
+                b2.className = "p-4 rounded-3xl border-4 border-slate-300 bg-white text-slate-800 hover:border-safe-600 font-black text-base sm:text-lg shadow-sm transition text-center";
+                document.getElementById('map-route1').classList.remove('hidden');
+                document.getElementById('map-route2').classList.add('hidden');
+                document.getElementById('route-subtitle').innerText = "🌙 半夜起床上廁所最容易跌倒！（共 5 個檢核點）";
+                switchRoom('bedroom');
+                openHazard('r1_1');
+            } else {
+                b2.className = "p-4 rounded-3xl border-4 border-safe-600 bg-safe-600 text-white font-black text-base sm:text-lg shadow-md transition text-center";
+                b1.className = "p-4 rounded-3xl border-4 border-slate-300 bg-white text-slate-800 hover:border-warm-600 font-black text-base sm:text-lg shadow-sm transition text-center";
+                document.getElementById('map-route2').classList.remove('hidden');
+                document.getElementById('map-route1').classList.add('hidden');
+                document.getElementById('route-subtitle').innerText = "☀️ 白天在客廳廚房活動最常走動！（共 4 個檢核點）";
+                openHazard('r2_1');
+            }
+            renderQuickPills();
+        }
+
+        function renderQuickPills() {
+            const container = document.getElementById('quick-pills');
+            const keys = Object.keys(HAZARDS).filter(k => HAZARDS[k].route === currentRoute);
+            container.innerHTML = keys.map(k => {
+                const active = k === currentHazardId;
+                return `
+                    <button type="button" onclick="openHazard('${k}')" class="px-3.5 py-2 rounded-2xl text-sm font-black border-2 transition ${active ? 'bg-slate-900 text-amber-300 border-slate-900 shadow' : 'bg-slate-100 text-slate-800 border-slate-300 hover:bg-warm-50'}">
+                        ${HAZARDS[k].shortName}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openHazard(id) {
+            currentHazardId = id;
+            viewedHazards.add(id);
+
+            // 若點擊路線一的 1~3 自動切到臥室照片，4~5 自動切到浴室照片
+            if (id === 'r1_1' || id === 'r1_2' || id === 'r1_3') {
+                switchRoom('bedroom');
+            } else if (id === 'r1_4' || id === 'r1_5') {
+                switchRoom('bathroom');
+            }
+
+            // 高亮目前選中的真實照片紅點按鈕
+            document.querySelectorAll('.hotspot-btn').forEach(btn => btn.classList.remove('is-active'));
+            const activeSpot = document.getElementById(`hs-${id}`);
+            if (activeSpot) {
+                activeSpot.classList.add('is-active');
+            }
+
+            const h = HAZARDS[id];
+            document.getElementById('hd-badge').innerText = h.badge;
+            document.getElementById('hd-title').innerText = h.title;
+            document.getElementById('hd-why').innerText = h.why;
+            document.getElementById('hd-fix').innerText = h.fix;
+            document.getElementById('checked-progress').innerText = `已查看 ${viewedHazards.size} / 9 項`;
+            renderQuickPills();
+        }
+
+        function addHazardToActionList() {
+            const h = HAZARDS[currentHazardId];
+            if (actionItems.some(item => item.text === h.actionTitle)) {
+                showToast('這項已經在「改善行動單」裡面囉！', 'fa-circle-info text-amber-400');
+                return;
+            }
+            actionItems.unshift({
+                id: 'item_' + Date.now(),
+                text: h.actionTitle,
+                selected: true,
+                w1: false,
+                w2: false
+            });
+            saveAndRenderActions();
+            showToast(`已加入改善行動單：${h.shortName}`);
+        }
+
+        // =========================================================================
+        // 6. PAGE 2: SLOW 3-STEP TIMER (起床慢三拍)
+        // =========================================================================
+        let slow3Step = 1;
+        let slow3Sec = 30;
+        let slow3Timer = null;
+
+        const slow3StepsInfo = {
+            1: "第 1 拍：醒來先躺在床上，動動手腳、轉轉腳踝 30 秒",
+            2: "第 2 拍：慢慢坐起來在床邊坐穩 30 秒，確定不會頭暈",
+            3: "第 3 拍：雙腳踩穩地板站好 30 秒，確定站穩再開始走"
+        };
+
+        function updateSlow3UI() {
+            document.getElementById('slow3-seconds').innerText = slow3Sec;
+            document.getElementById('slow3-bar').style.width = `${(slow3Sec / 30) * 100}%`;
+            document.getElementById('slow3-instruction').innerText = slow3StepsInfo[slow3Step];
+
+            [1, 2, 3].forEach(s => {
+                const box = document.getElementById(`step-box-${s}`);
+                if (s === slow3Step) {
+                    box.className = "p-3 sm:p-4 rounded-2xl border-2 border-amber-400 bg-amber-400/25 transition";
+                } else {
+                    box.className = "p-3 sm:p-4 rounded-2xl border-2 border-slate-700 bg-slate-800/70 opacity-60 transition";
+                }
+            });
+        }
+
+        function startSlow3Timer() {
+            if (slow3Timer) return;
+            speakText(slow3StepsInfo[slow3Step]);
+            document.getElementById('btn-slow3-start').innerHTML = '<i class="fa-solid fa-hourglass-half"></i><span>倒數計時中...</span>';
+            slow3Timer = setInterval(() => {
+                slow3Sec--;
+                updateSlow3UI();
+                if (slow3Sec <= 0) {
+                    clearInterval(slow3Timer);
+                    slow3Timer = null;
+                    if (slow3Step < 3) {
+                        slow3Step++;
+                        slow3Sec = 30;
+                        updateSlow3UI();
+                        document.getElementById('btn-slow3-start').innerHTML = `<i class="fa-solid fa-play"></i><span>開始第 ${slow3Step} 拍 (30秒)</span>`;
+                        speakText(`時間到！請進行${slow3StepsInfo[slow3Step]}`);
+                        showToast(`完成上一拍！準備進入第 ${slow3Step} 拍`);
+                    } else {
+                        document.getElementById('slow3-instruction').innerText = "🎉 太棒了！慢三拍完成，現在可以安心穩穩地邁步走路囉！";
+                        document.getElementById('btn-slow3-start').innerHTML = '<i class="fa-solid fa-rotate-right"></i><span>再練習一次</span>';
+                        speakText("太棒了！起床慢三拍全部完成，現在可以安心穩穩地走路囉！");
+                        slow3Step = 1;
+                        slow3Sec = 30;
+                    }
+                }
+            }, 1000);
+        }
+
+        function nextSlow3Step() {
+            clearInterval(slow3Timer);
+            slow3Timer = null;
+            slow3Step = slow3Step < 3 ? slow3Step + 1 : 1;
+            slow3Sec = 30;
+            document.getElementById('btn-slow3-start').innerHTML = `<i class="fa-solid fa-play"></i><span>開始第 ${slow3Step} 拍 (30秒)</span>`;
+            updateSlow3UI();
+        }
+
+        function resetSlow3() {
+            clearInterval(slow3Timer);
+            slow3Timer = null;
+            slow3Step = 1;
+            slow3Sec = 30;
+            document.getElementById('btn-slow3-start').innerHTML = '<i class="fa-solid fa-play"></i><span>開始這一拍 (30秒)</span>';
+            updateSlow3UI();
+        }
+
+        // =========================================================================
+        // 6.5 PAGE 2: HIGH-RISK MEDICATION INTERACTIVE CHECKLIST
+        // =========================================================================
+        function renderMedChecklist() {
+            const tbody = document.getElementById('med-table-body');
+            if (!tbody) return;
+
+            tbody.innerHTML = HIGH_RISK_MEDS.map(med => {
+                const checked = selectedMeds.has(med.id);
+                return `
+                    <tr onclick="toggleMedCheck('${med.id}')" class="cursor-pointer transition ${checked ? 'bg-rose-50/90' : 'bg-white hover:bg-slate-50'}">
+                        <td class="py-3.5 px-3 text-center align-middle">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleMedCheck('${med.id}')" aria-label="勾選 ${med.name}" class="w-7 h-7 accent-rose-600 cursor-pointer rounded">
+                        </td>
+                        <td class="py-3.5 px-3 sm:px-4 align-middle">
+                            <div class="text-base sm:text-lg font-black text-slate-900">${med.name}</div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-600 sm:hidden mt-0.5">${med.examples}</div>
+                        </td>
+                        <td class="py-3.5 px-3 sm:px-4 align-middle hidden sm:table-cell text-sm sm:text-base font-bold text-slate-600">
+                            ${med.examples}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateMedReminders();
+        }
+
+        function toggleMedCheck(medId) {
+            if (selectedMeds.has(medId)) {
+                selectedMeds.delete(medId);
+            } else {
+                selectedMeds.add(medId);
+            }
+            localStorage.setItem('steady_selected_meds', JSON.stringify([...selectedMeds]));
+            renderMedChecklist();
+        }
+
+        function clearMedChecks() {
+            selectedMeds.clear();
+            localStorage.setItem('steady_selected_meds', JSON.stringify([]));
+            renderMedChecklist();
+            showToast('已清除所有藥物勾選紀錄');
+        }
+
+        function updateMedReminders() {
+            const count = selectedMeds.size;
+            const badgeEl = document.getElementById('med-selected-badge');
+            const polyEl = document.getElementById('med-poly-warning');
+            const detailEl = document.getElementById('med-detail-container');
+
+            if (badgeEl) {
+                badgeEl.innerText = `已勾選 ${count} 項`;
+                badgeEl.className = count >= 2
+                    ? "bg-rose-600 text-white font-black px-3.5 py-2 rounded-2xl text-sm sm:text-base shadow-sm"
+                    : "bg-rose-100 text-rose-900 border border-rose-300 font-black px-3.5 py-2 rounded-2xl text-sm sm:text-base";
+            }
+
+            if (polyEl) {
+                if (count >= 2) {
+                    polyEl.classList.remove('hidden');
+                } else {
+                    polyEl.classList.add('hidden');
+                }
+            }
+
+            if (!detailEl) return;
+
+            if (count === 0) {
+                detailEl.innerHTML = `
+                    <div class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center text-slate-600 font-bold text-base sm:text-lg">
+                        👆 請在上方表格勾選長輩正在服用的藥物，系統將在此即時列出「常見副作用」與「防跌提醒」。
+                    </div>
+                `;
+                return;
+            }
+
+            const chosenList = HIGH_RISK_MEDS.filter(m => selectedMeds.has(m.id));
+            detailEl.innerHTML = chosenList.map(med => `
+                <div class="bg-rose-50/70 border-2 border-rose-300 rounded-2xl p-4 sm:p-5 space-y-2.5 fade-in">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="inline-block bg-rose-700 text-white font-black px-3.5 py-1 rounded-xl text-base sm:text-lg">
+                            💊 ${med.name}
+                        </span>
+                        <button type="button" onclick="speakText('${med.name}。常見副作用：${med.sideEffects}。防跌提醒：${med.tip}')" class="bg-white hover:bg-rose-100 text-rose-800 border border-rose-300 font-black px-3 py-1.5 rounded-xl text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>唸給我聽</span>
+                        </button>
+                    </div>
+                    <div class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">
+                        <span class="text-rose-800 font-black">⚠️ 常見副作用：</span>${med.sideEffects}
+                    </div>
+                    <div class="bg-white border border-safe-500/40 rounded-xl p-3 text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+                        <span class="text-safe-700 font-black">✅ 居家防跌提醒：</span>${med.tip}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // 7. PAGE 3: FAMILY ACTION CHECKLIST
+        // =========================================================================
+        function saveActionMeta() {
+            localStorage.setItem('steady_elder_name', document.getElementById('input-elder-name').value);
+            localStorage.setItem('steady_executor_name', document.getElementById('input-executor-name').value);
+        }
+
+        function addCustomActionItem() {
+            const input = document.getElementById('custom-hazard-input');
+            const val = input.value.trim();
+            if (!val) return;
+            actionItems.unshift({
+                id: 'custom_' + Date.now(),
+                text: val,
+                selected: true,
+                w1: false,
+                w2: false
+            });
+            input.value = '';
+            saveAndRenderActions();
+            showToast('已新增居家改善項目！');
+        }
+
+        function toggleActionCheck(idx, field) {
+            actionItems[idx][field] = !actionItems[idx][field];
+            if (field === 'w2' && actionItems[idx].w2) {
+                actionItems[idx].w1 = true;
+                actionItems[idx].selected = true;
+            }
+            if (field === 'w1' && actionItems[idx].w1) {
+                actionItems[idx].selected = true;
+            }
+            saveAndRenderActions();
+        }
+
+        function saveAndRenderActions() {
+            localStorage.setItem('steady_action_items', JSON.stringify(actionItems));
+            const container = document.getElementById('action-items-container');
+            container.innerHTML = actionItems.map((item, idx) => `
+                <div class="p-4 rounded-2xl border-2 transition ${item.w2 ? 'bg-safe-50 border-safe-600' : 'bg-slate-50 border-slate-300'} space-y-3">
+                    <label class="flex items-start gap-3 cursor-pointer">
+                        <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="toggleActionCheck(${idx}, 'selected')" class="w-6 h-6 mt-0.5 accent-warm-600 shrink-0 cursor-pointer">
+                        <span class="text-base sm:text-lg font-black text-slate-900 leading-snug">${item.text}</span>
+                    </label>
+                    <div class="flex flex-wrap items-center gap-3 pl-9">
+                        <label class="flex items-center gap-2 bg-white border-2 border-slate-300 px-3.5 py-2 rounded-xl cursor-pointer font-bold text-sm sm:text-base">
+                            <input type="checkbox" ${item.w1 ? 'checked' : ''} onchange="toggleActionCheck(${idx}, 'w1')" class="w-5 h-5 accent-safe-600">
+                            <span>第 1 週確認完成</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-white border-2 border-slate-300 px-3.5 py-2 rounded-xl cursor-pointer font-bold text-sm sm:text-base">
+                            <input type="checkbox" ${item.w2 ? 'checked' : ''} onchange="toggleActionCheck(${idx}, 'w2')" class="w-5 h-5 accent-safe-600">
+                            <span>第 2 週覆核完成</span>
+                        </label>
+                    </div>
+                </div>
+            `).join('');
+
+            const needed = actionItems.filter(i => i.selected);
+            const done = needed.filter(i => i.w1 || i.w2);
+            const pct = needed.length > 0 ? Math.round((done.length / needed.length) * 100) : 0;
+            document.getElementById('action-progress-text').innerText = `${pct}% (${done.length} / ${needed.length} 項)`;
+            document.getElementById('action-progress-bar').style.width = `${pct}%`;
+        }
+
+        // =========================================================================
+        // 8. PAGE 4: CHAIR EXERCISE & BEFORE/AFTER PROGRESS
+        // =========================================================================
+        function renderExerciseCards() {
+            const grid = document.getElementById('exercise-cards-grid');
+            grid.innerHTML = exerciseDays.map((ex, idx) => `
+                <button type="button" onclick="toggleExerciseDay(${idx})" class="text-left p-4 rounded-2xl border-3 transition flex items-start justify-between gap-3 ${ex.done ? 'bg-safe-50 border-2 border-safe-600 shadow-sm' : 'bg-slate-50 border-2 border-slate-300 hover:border-warm-500'}">
+                    <div class="space-y-1">
+                        <span class="inline-block px-3 py-0.5 rounded-full text-xs sm:text-sm font-black ${ex.done ? 'bg-safe-600 text-white' : 'bg-slate-200 text-slate-800'}">
+                            ${ex.day}
+                        </span>
+                        <h3 class="text-lg sm:text-xl font-black text-slate-900">${ex.title}</h3>
+                        <p class="text-sm sm:text-base font-bold text-slate-700 leading-snug">${ex.desc}</p>
+                    </div>
+                    <div class="shrink-0 w-16 h-16 rounded-2xl flex flex-col items-center justify-center border-2 ${ex.done ? 'bg-safe-600 border-safe-700 text-white stamp-anim' : 'bg-white border-dashed border-slate-400 text-slate-400'}">
+                        <i class="fa-solid ${ex.done ? 'fa-award text-2xl' : 'fa-hand-pointer text-xl'}"></i>
+                        <span class="text-xs font-black mt-0.5">${ex.done ? '已完成' : '點我打卡'}</span>
+                    </div>
+                </button>
+            `).join('');
+
+            const doneCount = exerciseDays.filter(d => d.done).length;
+            document.getElementById('ex-week-count').innerText = `${doneCount} / 7 天`;
+        }
+
+        function toggleExerciseDay(idx) {
+            exerciseDays[idx].done = !exerciseDays[idx].done;
+            localStorage.setItem('steady_exercise_days', JSON.stringify(exerciseDays));
+            renderExerciseCards();
+            if (exerciseDays[idx].done) {
+                showToast(`好棒！${exerciseDays[idx].day}「${exerciseDays[idx].title}」打卡成功！`, 'fa-medal text-amber-400');
+                speakText(`好棒！${exerciseDays[idx].day}運動打卡成功！`);
+            }
+        }
+
+        function updateProgressComparison() {
+            const csB = parseInt(document.getElementById('cs-before').value);
+            const csA = parseInt(document.getElementById('cs-after').value);
+            const csBadge = document.getElementById('cs-diff-badge');
+
+            if (!isNaN(csB) && !isNaN(csA)) {
+                const diff = csA - csB;
+                if (diff > 0) {
+                    csBadge.className = "bg-safe-100 text-safe-900 border border-safe-500 font-black text-base p-3 rounded-xl text-center";
+                    csBadge.innerText = `🎉 太棒了！大腿肌力進步了 +${diff} 次！`;
+                } else if (diff === 0) {
+                    csBadge.className = "bg-amber-100 text-amber-900 font-black text-base p-3 rounded-xl text-center";
+                    csBadge.innerText = `👍 維持穩定（${csA} 次），繼續扶椅運動會更有力！`;
+                } else {
+                    csBadge.className = "bg-rose-100 text-rose-900 font-black text-base p-3 rounded-xl text-center";
+                    csBadge.innerText = `💪 繼續加油，每天練習扶椅運動 10 分鐘！`;
+                }
+            }
+
+            const fB = parseInt(document.getElementById('fesi-before').value);
+            const fA = parseInt(document.getElementById('fesi-after').value);
+            const fBadge = document.getElementById('fesi-diff-badge');
+
+            if (!isNaN(fB) && !isNaN(fA)) {
+                const diff = fB - fA;
+                if (diff > 0) {
+                    fBadge.className = "bg-safe-100 text-safe-900 border border-safe-500 font-black text-base p-3 rounded-xl text-center";
+                    fBadge.innerText = `🎉 擔憂分數下降 ${diff} 分，長輩走路更有自信了！`;
+                } else if (diff === 0) {
+                    fBadge.className = "bg-amber-100 text-amber-900 font-black text-base p-3 rounded-xl text-center";
+                    fBadge.innerText = `👍 信心維持穩定（${fA} 分）！`;
+                } else {
+                    fBadge.className = "bg-rose-100 text-rose-900 font-black text-base p-3 rounded-xl text-center";
+                    fBadge.innerText = `❤️ 建議檢查浴室扶手與夜燈，讓長輩更安心！`;
+                }
+            }
+        }
+
+        function renderMuscleAssessment() {
+            const container = document.getElementById('muscle-assessment-list');
+            if (!container) return;
+
+            container.innerHTML = MUSCLE_QUESTIONS.map(q => {
+                const selectedVal = muscleAnswers[q.id];
+                return `
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-3">
+                        <div class="text-base sm:text-lg font-black text-slate-900">${q.title}</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            ${q.opts.map((optText, score) => {
+                                const isSelected = selectedVal === score;
+                                const activeStyle = score === 0
+                                    ? 'bg-safe-600 text-white border-safe-700 shadow'
+                                    : score === 1
+                                        ? 'bg-amber-500 text-slate-950 border-amber-600 shadow'
+                                        : 'bg-rose-600 text-white border-rose-700 shadow';
+                                return `
+                                    <button type="button" onclick="selectMuscleOption('${q.id}', ${score})" class="p-3 rounded-xl border-2 text-sm sm:text-base font-black transition text-center ${isSelected ? activeStyle : 'bg-white text-slate-800 border-slate-300 hover:border-warm-500'}">
+                                        ${optText}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateMuscleSummary();
+        }
+
+        function selectMuscleOption(qId, score) {
+            muscleAnswers[qId] = score;
+            localStorage.setItem('steady_muscle_answers', JSON.stringify(muscleAnswers));
+            renderMuscleAssessment();
+        }
+
+        function updateMuscleSummary() {
+            const answeredKeys = Object.keys(muscleAnswers);
+            const count = answeredKeys.length;
+            const total = answeredKeys.reduce((sum, k) => sum + muscleAnswers[k], 0);
+            const scoreEl = document.getElementById('muscle-total-score');
+            const boxEl = document.getElementById('muscle-result-box');
+            const adviceEl = document.getElementById('muscle-result-advice');
+
+            if (count < 5) {
+                scoreEl.innerText = `目前 ${total} 分（已填 ${count} / 5 題）`;
+                boxEl.className = "bg-slate-100 border-2 border-slate-300 rounded-2xl p-5 space-y-2 transition";
+                adviceEl.innerText = `請繼續完成剩餘 ${5 - count} 題，即可查看完整肌力評估結果。`;
+                return;
+            }
+
+            scoreEl.innerText = `總分 ${total} 分`;
+            if (total >= 4) {
+                boxEl.className = "bg-rose-50 border-2 border-rose-500 rounded-2xl p-5 space-y-2 transition";
+                scoreEl.className = "text-2xl sm:text-3xl font-black text-rose-700";
+                adviceEl.innerHTML = `<span class="text-rose-800">⚠️ 肌少症與跌倒高風險（≥ 4 分）：</span>建議每天堅持完成上方「扶椅肌力運動」，三餐多補充優質蛋白質（豆漿、雞蛋、魚肉），並於下次門診請醫師或物理治療師進一步評估！`;
+            } else if (total >= 2) {
+                boxEl.className = "bg-amber-50 border-2 border-amber-500 rounded-2xl p-5 space-y-2 transition";
+                scoreEl.className = "text-2xl sm:text-3xl font-black text-amber-800";
+                adviceEl.innerHTML = `<span class="text-amber-900">💡 肌力輕度退化警訊（2–3 分）：</span>下肢肌力開始有些微下降，建議每週至少 5 天練習扶椅抬腿與墊腳尖運動，並檢查浴室與走道防滑設施。`;
+            } else {
+                boxEl.className = "bg-safe-50 border-2 border-safe-600 rounded-2xl p-5 space-y-2 transition";
+                scoreEl.className = "text-2xl sm:text-3xl font-black text-safe-700";
+                adviceEl.innerHTML = `<span class="text-safe-800">🎉 下肢肌力表現優良（0–1 分）：</span>長輩目前行動力與腿部肌力維持得很好！請繼續保持每日扶椅運動與散步習慣。`;
+            }
+        }
+
+        function speakMuscleAssessment() {
+            speakText('長輩下肢肌力評估表，共有五題。第一題，拿四點五公斤重物會不會吃力；第二題，在室內走路穩不穩；第三題，從床邊或椅子站起來會不會吃力；第四題，爬一層樓梯會不會喘或需要扶欄杆；第五題，過去一年內有沒有跌倒過。請依實際狀況點選按鈕。');
+        }
+
+        // =========================================================================
+        // 9. TOAST HELPER
+        // =========================================================================
+        let toastTimeout = null;
+        function showToast(msg, icon = 'fa-circle-check text-safe-500') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            document.getElementById('toast-icon').className = `fa-solid ${icon} text-2xl shrink-0`;
+            toast.classList.remove('opacity-0', '-translate-y-6');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-6');
+            }, 3000);
+        }
+
+        // Init on load
+        window.addEventListener('DOMContentLoaded', () => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+            updateVoiceLangUI();
+            document.getElementById('input-elder-name').value = localStorage.getItem('steady_elder_name') || '';
+            document.getElementById('input-executor-name').value = localStorage.getItem('steady_executor_name') || '';
+            openHazard('r1_1');
+            renderMedChecklist();
+            saveAndRenderActions();
+            renderExerciseCards();
+            renderMuscleAssessment();
+        });
+    </script>
+</body>
+</html>
